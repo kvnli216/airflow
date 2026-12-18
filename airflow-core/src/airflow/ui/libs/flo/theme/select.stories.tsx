@@ -22,6 +22,7 @@ import { Fragment } from "react";
 import {
   createListCollection,
   Box,
+  Portal,
   SimpleGrid,
   Select as ChakraSelect,
   Text,
@@ -31,7 +32,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const sizes = ["sm", "md", "lg"] as const;
 
-const collection = createListCollection<unknown>({ items: ["One", "Two", "Three"] });
+const options = ["One", "Two", "Three"];
+const collection = createListCollection<unknown>({ items: options });
 
 const meta = {
   args: { collection },
@@ -51,17 +53,30 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const Item = ({
-  placeholder,
-  ...props
-}: { readonly placeholder: string } & Partial<ChakraSelect.RootProps>) => (
+const Item = ({ label, ...props }: { readonly label: string } & Partial<ChakraSelect.RootProps>) => (
   <ChakraSelect.Root collection={collection} width="240px" {...props}>
     <ChakraSelect.HiddenSelect />
+    <ChakraSelect.Label>{label}</ChakraSelect.Label>
     <ChakraSelect.Control>
       <ChakraSelect.Trigger>
-        <ChakraSelect.ValueText placeholder={placeholder} />
+        <ChakraSelect.ValueText placeholder="Pick one" />
       </ChakraSelect.Trigger>
+      <ChakraSelect.IndicatorGroup>
+        <ChakraSelect.Indicator />
+      </ChakraSelect.IndicatorGroup>
     </ChakraSelect.Control>
+    <Portal>
+      <ChakraSelect.Positioner>
+        <ChakraSelect.Content>
+          {options.map((option) => (
+            <ChakraSelect.Item item={option} key={option}>
+              {option}
+              <ChakraSelect.ItemIndicator />
+            </ChakraSelect.Item>
+          ))}
+        </ChakraSelect.Content>
+      </ChakraSelect.Positioner>
+    </Portal>
   </ChakraSelect.Root>
 );
 
@@ -77,7 +92,7 @@ export const Sizes: Story = {
             {size ?? "default"}
           </Text>
           <Box>
-            <Item placeholder="Select" size={size} />
+            <Item label="Value" size={size} />
           </Box>
         </Fragment>
       ))}
@@ -86,17 +101,11 @@ export const Sizes: Story = {
 };
 
 export const States: Story = {
-  parameters: { docs: { description: { story: "Enabled and disabled." } } },
+  parameters: { docs: { description: { story: "Enabled and disabled. Click a select to open its list." } } },
   render: () => (
     <VStack align="start" gap={4}>
-      <Text color="fg.muted" fontSize="sm" fontWeight="semibold">
-        Enabled
-      </Text>
-      <Item placeholder="Enabled" />
-      <Text color="fg.muted" fontSize="sm" fontWeight="semibold">
-        Disabled
-      </Text>
-      <Item disabled placeholder="Disabled" />
+      <Item label="Enabled" />
+      <Item disabled label="Disabled" />
     </VStack>
   ),
 };
@@ -108,5 +117,5 @@ export const Playground: Story = {
     size: { control: "select", options: sizes },
   },
   parameters: { docs: { description: { story: "Try the props live." } } },
-  render: (args) => <Item placeholder="Select" {...args} />,
+  render: (args) => <Item label="Value" {...args} />,
 };

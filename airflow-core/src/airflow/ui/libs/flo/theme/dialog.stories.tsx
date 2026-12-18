@@ -16,8 +16,10 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { Button, Dialog as ChakraDialog, HStack, Portal } from "@chakra-ui/react";
+import { CloseButton, Dialog as ChakraDialog, HStack, Portal } from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+
+import { Button } from "../button";
 
 const dialogSizes = ["xl", "cover", "full"] as const;
 
@@ -28,7 +30,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Chakra's Dialog, styled by Flo's `dialog` slot recipe (libs/flo/theme/recipes.ts). Not a Flo component yet: import it from `@chakra-ui/react`. The recipe makes `xl` the default size, pads the body, tints the header with `brand.muted`, separates the footer with a top border, uses `bg` instead of `bg.panel` for the content, and lays the close button out in the header. `cover` and `full` reach the viewport edges. Don't restyle slots with props; change the recipe instead.",
+          "Chakra's Dialog, styled by Flo's `dialog` slot recipe (libs/flo/theme/recipes.ts). Not a Flo component yet: import it from `@chakra-ui/react`. The recipe makes `xl` the default size, pads the body, tints the header with `brand.muted`, separates the footer with a top border, uses `bg` instead of `bg.panel` for the content, and lays the close button out in the header. `full` reaches the viewport edges; `cover` keeps a wider side inset. Don't restyle slots with props; change the recipe instead.",
       },
     },
   },
@@ -42,7 +44,7 @@ type Story = StoryObj<typeof meta>;
 const Example = ({ label, ...props }: { readonly label: string } & Partial<ChakraDialog.RootProps>) => (
   <ChakraDialog.Root {...props}>
     <ChakraDialog.Trigger asChild>
-      <Button variant="outline">{label}</Button>
+      <Button variant="secondary">{label}</Button>
     </ChakraDialog.Trigger>
     <Portal>
       <ChakraDialog.Backdrop />
@@ -50,12 +52,14 @@ const Example = ({ label, ...props }: { readonly label: string } & Partial<Chakr
         <ChakraDialog.Content>
           <ChakraDialog.Header>
             <ChakraDialog.Title>Dialog title</ChakraDialog.Title>
-            <ChakraDialog.CloseTrigger />
+            <ChakraDialog.CloseTrigger asChild>
+              <CloseButton aria-label="Close" size="sm" variant="plain" />
+            </ChakraDialog.CloseTrigger>
           </ChakraDialog.Header>
           <ChakraDialog.Body>Dialog body</ChakraDialog.Body>
           <ChakraDialog.Footer>
             <ChakraDialog.ActionTrigger asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="secondary">Cancel</Button>
             </ChakraDialog.ActionTrigger>
             <Button>Save</Button>
           </ChakraDialog.Footer>
@@ -69,7 +73,8 @@ export const Sizes: Story = {
   parameters: {
     docs: {
       description: {
-        story: "The sizes the recipe touches. `xl` is the default; `cover` and `full` drop the side gutter.",
+        story:
+          "The sizes the recipe touches. `xl` is the default; `full` drops the side gutter and `cover` keeps a wider inset.",
       },
     },
   },

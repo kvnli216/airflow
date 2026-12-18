@@ -16,10 +16,11 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   Box,
+  chakra,
   Code,
   Heading,
   HStack,
@@ -91,7 +92,49 @@ const TASK_STATES = [
 
 const SHOWN_PALETTES = ["brand", "danger", ...TASK_STATES];
 
-const copy = (text: string) => void navigator.clipboard.writeText(text);
+const CopySwatch = ({ h, token }: { h: number | string; token: string }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = () =>
+    navigator.clipboard.writeText(token).then(
+      () => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      },
+      () => undefined,
+    );
+
+  return (
+    <chakra.button
+      _focusVisible={{ outline: "2px solid", outlineColor: "fg", outlineOffset: "2px" }}
+      _hover={{ shadow: "md", transform: "translateY(-2px)" }}
+      alignItems="center"
+      aria-label={`Copy ${token}`}
+      bg={token}
+      borderColor="border"
+      borderRadius="md"
+      borderWidth="1px"
+      cursor="pointer"
+      display="flex"
+      h={h}
+      justifyContent="center"
+      onClick={() => void copy()}
+      transition="box-shadow 0.2s, transform 0.2s"
+      type="button"
+      w="100%"
+    >
+      <Text
+        aria-live="polite"
+        bg={copied ? "bg" : undefined}
+        borderRadius="sm"
+        color="fg"
+        fontSize="xs"
+        px={1}
+      >
+        {copied ? "Copied" : undefined}
+      </Text>
+    </chakra.button>
+  );
+};
 
 const Section = ({ children, intro, title }: { children: ReactNode; intro?: string; title: string }) => (
   <>
@@ -110,15 +153,7 @@ const Section = ({ children, intro, title }: { children: ReactNode; intro?: stri
 
 const ColorSwatch = ({ name, token, usage }: { name: string; token: string; usage: string }) => (
   <VStack align="stretch" gap={2}>
-    <Box
-      _hover={{ shadow: "md", transform: "translateY(-2px)" }}
-      bg={token}
-      borderRadius="md"
-      cursor="pointer"
-      h="80px"
-      onClick={() => copy(token)}
-      transition="all 0.2s"
-    />
+    <CopySwatch h="80px" token={token} />
     <Text fontWeight="semibold">{name}</Text>
     <Code fontSize="xs">{token}</Code>
     <Text color="fg.muted" fontSize="xs">
@@ -137,16 +172,8 @@ const ColorScale = ({ palette, shades }: { palette: string; shades: Array<string
         const token = shade === "" ? palette : `${palette}.${shade}`;
 
         return (
-          <VStack
-            _hover={{ transform: "translateY(-2px)" }}
-            cursor="pointer"
-            data-testid="scale-swatch"
-            gap={1}
-            key={token}
-            onClick={() => copy(token)}
-            transition="transform 0.2s"
-          >
-            <Box bg={token} borderColor="border" borderRadius="md" borderWidth="1px" h={16} w="100%" />
+          <VStack data-testid="scale-swatch" gap={1} key={token}>
+            <CopySwatch h={16} token={token} />
             <Text fontSize="xs" fontWeight="semibold">
               {shade === "" ? palette : shade}
             </Text>

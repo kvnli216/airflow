@@ -28,6 +28,14 @@ const config: StorybookConfig = {
   refs: { "@chakra-ui/react": { disable: true } },
   stories: ["../libs/flo/**/*.stories.tsx"],
   storySorts: [{ order: ["Foundations", "Components", ["Actions", "Forms", "Data", "Overlay"]] }],
+  // The app's transform-url-src plugin points HTML assets at /static/assets/, where the api-server serves them.
+  // A Storybook build keeps its assets in assets/, so the rewrite would leave the preview iframe without JavaScript.
+  viteFinal: (viteConfig) => ({
+    ...viteConfig,
+    plugins: (viteConfig.plugins ?? [])
+      .flat()
+      .filter((plugin) => !(plugin && "name" in plugin && plugin.name === "transform-url-src")),
+  }),
 };
 
 export default config;
