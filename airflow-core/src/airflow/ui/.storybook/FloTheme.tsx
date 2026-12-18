@@ -40,7 +40,7 @@ export const FloTheme = ({
 
 export const FloDecorator: Decorator = (Story, { globals }) => (
   <FloTheme colorMode={(globals as { colorMode?: string }).colorMode}>
-    <Box bg="bg" color="fg" p={4}>
+    <Box color="fg" p={4}>
       <Story />
     </Box>
   </FloTheme>

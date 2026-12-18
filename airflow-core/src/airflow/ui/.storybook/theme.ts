@@ -17,25 +17,33 @@
  * under the License.
  */
 
+import { createSystem, defaultConfig, mergeConfigs } from "@chakra-ui/react";
 import { formatHex } from "culori";
 import { create } from "storybook/theming";
 
 import { floConfig } from "../libs/flo";
 
-// Storybook's theming does color math that can't parse oklch, so tokens are converted to hex.
-const palette = floConfig.theme?.tokens?.colors as Record<
-  string,
-  Record<string, { value: string }> | { value: string }
->;
-const hex = (path: string) => {
-  const [scale = "", shade] = path.split(".");
-  const entry = palette[scale];
-  const value =
-    shade === undefined
-      ? (entry as { value: string }).value
-      : (entry as Record<string, { value: string }>)[shade]?.value;
+// The same system the app builds in src/theme.ts, so the frame reads the app's semantic tokens.
+const system = createSystem(mergeConfigs(defaultConfig, floConfig));
 
-  return formatHex(value) ?? "#000000";
+type Mode = "dark" | "light";
+
+// Storybook's theming does color math that can't parse oklch or CSS variables, so tokens resolve to hex.
+const token = (name: string, mode: Mode): string => {
+  const entry = system.tokens.getByName(`colors.${name}`);
+  const conditions = entry?.extensions.conditions;
+  const ref: unknown = conditions?.[`_${mode}`] ?? conditions?.base;
+
+  if (typeof ref === "string") {
+    return token(ref.replace(/^\{colors\.(?<path>.+)\}$/u, "$<path>"), mode);
+  }
+  const hex = formatHex(entry?.originalValue as string | undefined);
+
+  if (hex === undefined) {
+    throw new Error(`Flo has no color token "${name}"`);
+  }
+
+  return hex;
 };
 
 // Airflow's pinwheel, from src/assets/AirflowPin.tsx.
@@ -45,45 +53,29 @@ const logo = (text: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="112" height="36" viewBox="0 0 112 36">${pinwheel}<text x="44" y="26" fill="${text}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">Flo</text></svg>`,
   )}`;
 
-const airflowBlue = "#017cee";
 const font = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
-export const darkTheme = create({
-  appBg: hex("gray.950"),
-  appBorderColor: hex("gray.800"),
-  appContentBg: hex("black"),
-  appPreviewBg: hex("black"),
-  barBg: hex("gray.950"),
-  barSelectedColor: hex("brand.300"),
-  barTextColor: hex("gray.400"),
-  base: "dark",
-  brandImage: logo(hex("gray.50")),
-  brandTitle: "Flo · Apache Airflow",
-  colorPrimary: hex("brand.400"),
-  colorSecondary: airflowBlue,
-  fontBase: font,
-  inputBg: hex("gray.900"),
-  inputBorder: hex("gray.700"),
-  textColor: hex("gray.50"),
-  textMutedColor: hex("gray.400"),
-});
+// Mirrors the Airflow UI: the nav on `brand.muted`, the active item on `brand.solid`, pages on `bg`.
+const theme = (mode: Mode) =>
+  create({
+    appBg: token("brand.muted", mode),
+    appBorderColor: token("border", mode),
+    appContentBg: token("bg", mode),
+    appPreviewBg: token("bg", mode),
+    barBg: token("bg", mode),
+    barSelectedColor: token("brand.fg", mode),
+    barTextColor: token("fg.muted", mode),
+    base: mode,
+    brandImage: logo(token("fg", mode)),
+    brandTitle: "Flo · Apache Airflow",
+    colorPrimary: token("brand.solid", mode),
+    colorSecondary: token("brand.solid", mode),
+    fontBase: font,
+    inputBg: token("bg", mode),
+    inputBorder: token("border.emphasized", mode),
+    textColor: token("fg", mode),
+    textMutedColor: token("fg.muted", mode),
+  });
 
-export const lightTheme = create({
-  appBg: hex("gray.50"),
-  appBorderColor: hex("gray.200"),
-  appContentBg: "#ffffff",
-  appPreviewBg: "#ffffff",
-  barBg: "#ffffff",
-  barSelectedColor: hex("brand.600"),
-  barTextColor: hex("gray.600"),
-  base: "light",
-  brandImage: logo(hex("black")),
-  brandTitle: "Flo · Apache Airflow",
-  colorPrimary: hex("brand.600"),
-  colorSecondary: airflowBlue,
-  fontBase: font,
-  inputBg: "#ffffff",
-  inputBorder: hex("gray.300"),
-  textColor: hex("black"),
-  textMutedColor: hex("gray.600"),
-});
+export const darkTheme = theme("dark");
+export const lightTheme = theme("light");
