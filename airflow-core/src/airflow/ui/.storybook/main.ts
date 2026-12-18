@@ -20,6 +20,7 @@ import type { StorybookConfig } from "@storybook/react-vite";
 
 // Flo only. Vite's own config (aliases, React compiler) is picked up from vite.config.ts.
 const config: StorybookConfig = {
+  addons: ["@storybook/addon-docs"],
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
   features: { menuOnboardingChecklist: false, sidebarOnboardingChecklist: false },
   framework: "@storybook/react-vite",

@@ -81,6 +81,7 @@
     "@7nohe/openapi-react-query-codegen": "^1.6.2",
     "@playwright/test": "^1.65.2",
     "@rolldown/plugin-babel": "^0.3.2",
+    "@storybook/addon-docs": "11.0.5",
     "@storybook/react-vite": "11.0.5",
     "@stylistic/eslint-plugin": "^6.0.1",
     "@testing-library/jest-dom": "^8.0.0",

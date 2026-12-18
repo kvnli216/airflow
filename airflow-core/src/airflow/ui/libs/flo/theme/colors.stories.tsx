@@ -18,18 +18,35 @@
  */
 import type { ReactNode } from "react";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Code,
+  Heading,
+  HStack,
+  List,
+  Separator,
+  SimpleGrid,
+  Table,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { LuCheck, LuX } from "react-icons/lu";
+
+import { Button } from "../button";
+import { colors } from "./colors";
+import { semanticColors } from "./semanticColors";
 
 const meta: Meta = {
   parameters: {
     docs: {
       description: {
         component:
-          "Flo's color tokens. Palette is the raw scales in colors.ts; Semantic tokens are semanticColors.ts, which resolve differently in light and dark. Flip the color mode in the toolbar to compare.",
+          "Flo's color system: brand and task-state colors, the raw palette scales, and the semantic tokens that switch between light and dark.",
       },
     },
   },
+  tags: ["!autodocs"],
   title: "Foundations/Colors",
 };
 
@@ -37,92 +54,291 @@ export default meta;
 
 type Story = StoryObj;
 
-import { colors } from "./colors";
-import { semanticColors } from "./semanticColors";
+type Tokens = Record<string, { readonly value: unknown }>;
 
-type Swatch = { readonly bg: string; readonly label: string; readonly note?: string };
+const tokensOf = (palette: string): Tokens =>
+  (semanticColors as unknown as Record<string, Tokens>)[palette] ?? {};
 
-const SwatchGrid = ({ swatches }: { readonly swatches: ReadonlyArray<Swatch> }) => (
-  <Flex gap={3} wrap="wrap">
-    {swatches.map(({ bg, label, note }) => (
-      <Box data-testid="swatch" key={label} width="140px">
-        <Box bg={bg} borderColor="border" borderWidth="1px" height="48px" rounded="md" />
-        <Text color="fg" fontSize="xs" fontWeight="semibold">
-          {label}
-        </Text>
-        {note === undefined ? undefined : (
-          <Text color="fg.muted" fontSize="xs">
-            {note}
-          </Text>
-        )}
-      </Box>
-    ))}
-  </Flex>
+// "{colors.green.600}" -> "green.600"; "white" stays "white".
+const toRawToken = (ref: string) => ref.replace(/^\{colors\.(?<token>.+)\}$/u, "$<token>");
+
+const modeValue = (palette: string, token: string, mode: "_dark" | "_light"): string => {
+  const { value } = tokensOf(palette)[token] ?? { value: "" };
+
+  return toRawToken(typeof value === "string" ? value : String((value as Record<string, string>)[mode]));
+};
+
+// The palette a semantic palette is built from, read off its `solid` token.
+const scaleOf = (palette: string) => toRawToken(modeValue(palette, "solid", "_light")).split(".")[0] ?? "";
+
+const TASK_STATES = [
+  "success",
+  "failed",
+  "running",
+  "queued",
+  "scheduled",
+  "skipped",
+  "up_for_retry",
+  "up_for_reschedule",
+  "upstream_failed",
+  "restarting",
+  "deferred",
+  "awaiting_input",
+  "removed",
+  "none",
+  "no_status",
+] as const;
+
+const SHOWN_PALETTES = ["brand", "danger", ...TASK_STATES];
+
+const copy = (text: string) => void navigator.clipboard.writeText(text);
+
+const Section = ({ children, intro, title }: { children: ReactNode; intro?: string; title: string }) => (
+  <>
+    <Heading mb={4} size="lg">
+      {title}
+    </Heading>
+    {intro === undefined ? undefined : (
+      <Text color="fg.muted" mb={6}>
+        {intro}
+      </Text>
+    )}
+    {children}
+    <Separator my={8} />
+  </>
 );
 
-const Section = ({ children, title }: { readonly children: ReactNode; readonly title: string }) => (
-  <Box mb={6}>
-    <Text color="fg" fontWeight="bold" mb={2}>
-      {title}
+const ColorSwatch = ({ name, token, usage }: { name: string; token: string; usage: string }) => (
+  <VStack align="stretch" gap={2}>
+    <Box
+      _hover={{ shadow: "md", transform: "translateY(-2px)" }}
+      bg={token}
+      borderRadius="md"
+      cursor="pointer"
+      h="80px"
+      onClick={() => copy(token)}
+      transition="all 0.2s"
+    />
+    <Text fontWeight="semibold">{name}</Text>
+    <Code fontSize="xs">{token}</Code>
+    <Text color="fg.muted" fontSize="xs">
+      {usage}
     </Text>
-    {children}
+  </VStack>
+);
+
+const ColorScale = ({ palette, shades }: { palette: string; shades: Array<string> }) => (
+  <Box mb={8}>
+    <Heading mb={4} size="sm" textTransform="capitalize">
+      {palette} scale
+    </Heading>
+    <SimpleGrid columns={{ base: 4, md: 12 }} gap={2}>
+      {shades.map((shade) => {
+        const token = shade === "" ? palette : `${palette}.${shade}`;
+
+        return (
+          <VStack
+            _hover={{ transform: "translateY(-2px)" }}
+            cursor="pointer"
+            data-testid="scale-swatch"
+            gap={1}
+            key={token}
+            onClick={() => copy(token)}
+            transition="transform 0.2s"
+          >
+            <Box bg={token} borderColor="border" borderRadius="md" borderWidth="1px" h={16} w="100%" />
+            <Text fontSize="xs" fontWeight="semibold">
+              {shade === "" ? palette : shade}
+            </Text>
+          </VStack>
+        );
+      })}
+    </SimpleGrid>
   </Box>
 );
 
-const isFlatToken = (entry: object): entry is { value: string } => "value" in entry;
+const ModeCell = ({ value }: { value: string }) => (
+  <Table.Cell>
+    <HStack gap={2}>
+      <Box bg={value} borderColor="border" borderRadius="sm" borderWidth="1px" flexShrink={0} h={4} w={4} />
+      <Text fontFamily="mono" fontSize="sm">
+        {value}
+      </Text>
+    </HStack>
+  </Table.Cell>
+);
 
-export const Palette: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Raw color scales from colors.ts: `black` plus 50 to 950 shades per palette. Use a raw token like `brand.500` only for things that must not change with color mode. For anything that should follow light/dark, use a semantic token (`fg`, `bg`, `border`, or `<palette>.solid`) instead.",
-      },
-    },
-  },
-  render: () => (
-    <>
-      {Object.entries(colors).map(([palette, scale]) => {
-        const swatches: Array<Swatch> = isFlatToken(scale)
-          ? [{ bg: palette, label: palette, note: `colors.${palette}` }]
-          : Object.keys(scale).map((shade) => ({
-              bg: `${palette}.${shade}`,
-              label: `${palette} ${shade}`,
-              note: `colors.${palette}.${shade}`,
-            }));
+const CodeBlock = ({ children }: { children: string }) => (
+  <Box bg="bg.muted" borderRadius="md" mb={6} p={4}>
+    <Code bg="transparent" display="block" fontSize="sm" whiteSpace="pre">
+      {children}
+    </Code>
+  </Box>
+);
 
-        return (
-          <Section key={palette} title={palette}>
-            <SwatchGrid swatches={swatches} />
-          </Section>
-        );
-      })}
-    </>
-  ),
-};
-
-export const SemanticTokens: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Semantic tokens from semanticColors.ts. Each palette (brand, task states like `success` and `failed`, and the Tailwind colors) has the same seven tokens: `solid`, `contrast`, `fg`, `muted`, `subtle`, `emphasized`, `focusRing`. They resolve to a different shade in light and dark, so prefer them over raw colors. `contrast` is text that sits on `solid`. Palettes are generated from one function, so a task-state palette is just another palette's shades; don't assume it means more than its name.",
-      },
-    },
-  },
-  render: () => (
-    <>
-      {Object.entries(semanticColors).map(([palette, tokens]) => (
-        <Section key={palette} title={palette}>
-          <SwatchGrid
-            swatches={Object.keys(tokens).map((name) => ({
-              bg: `${palette}.${name}`,
-              label: name,
-              note: `${palette}.${name}`,
-            }))}
-          />
-        </Section>
+const Rules = ({ icon, items, title }: { icon: ReactNode; items: Array<ReactNode>; title: string }) => (
+  <Box>
+    <HStack mb={3}>
+      {icon}
+      <Heading size="sm">{title}</Heading>
+    </HStack>
+    <List.Root gap={2} variant="plain">
+      {items.map((item, index) => (
+        // eslint-disable-next-line react/no-array-index-key
+        <List.Item fontSize="sm" key={index}>
+          <span>{item}</span>
+        </List.Item>
       ))}
-    </>
+    </List.Root>
+  </Box>
+);
+
+export const Colors: Story = {
+  render: () => (
+    <Box maxW="1200px" p={6}>
+      <Heading mb={2}>Colors</Heading>
+      <Text color="fg.muted" mb={8}>
+        Flo&apos;s colors come in two layers: raw scales (50 to 950) and semantic tokens that pick a shade per
+        color mode. Use the toolbar to flip between light and dark.
+      </Text>
+
+      <Separator my={8} />
+
+      <Section
+        intro="Brand and danger carry the Flo Button. Task state colors are the Airflow task states. Click a swatch to copy its token."
+        title="Brand and State Colors"
+      >
+        <Heading mb={4} size="md">
+          Primary
+        </Heading>
+        <SimpleGrid columns={{ base: 2, md: 4 }} gap={6} mb={8}>
+          <ColorSwatch
+            name="Brand"
+            token="brand.solid"
+            usage="Primary actions: the Button's primary, secondary and link variants"
+          />
+          <ColorSwatch
+            name="Danger"
+            token="danger.solid"
+            usage="Destructive actions: the Button's destructive variant"
+          />
+        </SimpleGrid>
+
+        <Heading mb={4} size="md">
+          Task states
+        </Heading>
+        <SimpleGrid columns={{ base: 2, md: 4 }} gap={6} mb={8}>
+          {TASK_STATES.map((state) => (
+            <ColorSwatch
+              key={state}
+              name={state}
+              token={`${state}.solid`}
+              usage={`Task state ${state}, drawn from the ${scaleOf(state)} scale`}
+            />
+          ))}
+        </SimpleGrid>
+      </Section>
+
+      <Section
+        intro="Every palette in colors.ts, from 50 (lightest) to 950 (darkest). Raw scale tokens are the same in light and dark. Click a swatch to copy its token."
+        title="Color Scales"
+      >
+        {Object.entries(colors).map(([palette, scale]) => (
+          <ColorScale key={palette} palette={palette} shades={"value" in scale ? [""] : Object.keys(scale)} />
+        ))}
+      </Section>
+
+      <Section
+        intro="Each semantic token resolves to a raw shade per color mode. Brand, danger and the task states are shown. The Tailwind palettes (red, blue, and so on) follow the same seven tokens."
+        title="Semantic Tokens"
+      >
+        <Table.ScrollArea mb={6}>
+          <Table.Root size="sm">
+            <Table.Header>
+              <Table.Row>
+                <Table.ColumnHeader>Token Name</Table.ColumnHeader>
+                <Table.ColumnHeader>Light Mode</Table.ColumnHeader>
+                <Table.ColumnHeader>Dark Mode</Table.ColumnHeader>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {SHOWN_PALETTES.flatMap((palette) =>
+                Object.keys(tokensOf(palette)).map((token) => (
+                  <Table.Row data-testid={`row-${palette}.${token}`} key={`${palette}.${token}`}>
+                    <Table.Cell>
+                      <Code fontSize="sm">{`${palette}.${token}`}</Code>
+                    </Table.Cell>
+                    <ModeCell value={modeValue(palette, token, "_light")} />
+                    <ModeCell value={modeValue(palette, token, "_dark")} />
+                  </Table.Row>
+                )),
+              )}
+            </Table.Body>
+          </Table.Root>
+        </Table.ScrollArea>
+      </Section>
+
+      <Section title="Usage Guidelines">
+        <SimpleGrid columns={{ base: 1, md: 2 }} gap={8} mb={6}>
+          <Rules
+            icon={<LuCheck color="var(--chakra-colors-success-solid)" />}
+            items={[
+              "Use semantic tokens such as brand.solid and success.fg so colors follow light and dark",
+              <>
+                Put <Code fontSize="xs">contrast</Code> text on <Code fontSize="xs">solid</Code> fills
+              </>,
+              "Use the Button variants for brand and danger actions",
+              "Check both light and dark modes",
+            ]}
+            title="Do"
+          />
+          <Rules
+            icon={<LuX color="var(--chakra-colors-danger-solid)" />}
+            items={[
+              <>
+                Don&apos;t use raw scale tokens like <Code fontSize="xs">gray.500</Code> for things that
+                should follow color mode; they stay the same in both
+              </>,
+              "Don't use task state colors as decoration; they mean a task state",
+              "Don't set raw color values on components",
+            ]}
+            title="Don't"
+          />
+        </SimpleGrid>
+      </Section>
+
+      <Heading mb={4} size="lg">
+        Code Examples
+      </Heading>
+      <Heading mb={3} size="sm">
+        Brand and danger colors
+      </Heading>
+      <HStack gap={3} mb={3}>
+        <Button variant="primary">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="link">Link</Button>
+        <Button variant="destructive">Destructive</Button>
+      </HStack>
+      <CodeBlock>{`import { Button } from "flo";
+
+<Button variant="primary">Primary</Button>
+<Button variant="secondary">Secondary</Button>
+<Button variant="link">Link</Button>
+<Button variant="destructive">Delete</Button>`}</CodeBlock>
+
+      <Heading mb={3} size="sm">
+        Semantic tokens
+      </Heading>
+      <CodeBlock>{`// Good: semantic tokens switch with color mode
+<Box bg="bg.subtle" borderColor="border">
+  <Text color="fg">Primary text</Text>
+  <Text color="fg.muted">Secondary text</Text>
+</Box>
+
+// Avoid: raw tokens do not
+<Box bg="gray.100" borderColor="gray.200">
+  <Text color="gray.900">Text</Text>
+</Box>`}</CodeBlock>
+    </Box>
   ),
 };

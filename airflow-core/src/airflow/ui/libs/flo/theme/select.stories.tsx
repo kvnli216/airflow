@@ -16,42 +16,97 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { createListCollection, Flex, Select as ChakraSelect } from "@chakra-ui/react";
+
+import { Fragment } from "react";
+
+import {
+  createListCollection,
+  Box,
+  SimpleGrid,
+  Select as ChakraSelect,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-
-const meta: Meta = {
-  title: "Components/Forms/Select",
-};
-
-export default meta;
-
-type Story = StoryObj;
 
 const sizes = ["sm", "md", "lg"] as const;
 
-const collection = createListCollection({ items: ["One", "Two", "Three"] });
+const collection = createListCollection<unknown>({ items: ["One", "Two", "Three"] });
 
-export const Select: Story = {
+const meta = {
+  args: { collection },
+  component: ChakraSelect.Root,
   parameters: {
     docs: {
       description: {
-        story:
-          "Slot recipe `select`: the only change is the default size, `sm`. Use `Select` to pick from a short fixed list.",
+        component:
+          "Chakra's Select, styled by Flo's `select` slot recipe (libs/flo/theme/recipes.ts). Not a Flo component yet: import it from `@chakra-ui/react`. The recipe only makes `sm` the default size. Use it to pick from a short fixed list.",
       },
     },
   },
+  title: "Components/Forms/Select",
+} satisfies Meta<typeof ChakraSelect.Root>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+const Item = ({
+  placeholder,
+  ...props
+}: { readonly placeholder: string } & Partial<ChakraSelect.RootProps>) => (
+  <ChakraSelect.Root collection={collection} width="240px" {...props}>
+    <ChakraSelect.HiddenSelect />
+    <ChakraSelect.Control>
+      <ChakraSelect.Trigger>
+        <ChakraSelect.ValueText placeholder={placeholder} />
+      </ChakraSelect.Trigger>
+    </ChakraSelect.Control>
+  </ChakraSelect.Root>
+);
+
+export const Sizes: Story = {
+  parameters: {
+    docs: { description: { story: "`sm` is the recipe default, so an unsized select matches it." } },
+  },
   render: () => (
-    <Flex direction="column" gap={3} width="240px">
+    <SimpleGrid alignItems="center" columns={2} gap={4} width="fit-content">
       {[undefined, ...sizes].map((size) => (
-        <ChakraSelect.Root collection={collection} key={size ?? "default"} size={size}>
-          <ChakraSelect.HiddenSelect />
-          <ChakraSelect.Control>
-            <ChakraSelect.Trigger>
-              <ChakraSelect.ValueText placeholder={size ?? "default"} />
-            </ChakraSelect.Trigger>
-          </ChakraSelect.Control>
-        </ChakraSelect.Root>
+        <Fragment key={size ?? "default"}>
+          <Text color="fg.muted" fontFamily="mono" fontSize="sm">
+            {size ?? "default"}
+          </Text>
+          <Box>
+            <Item placeholder="Select" size={size} />
+          </Box>
+        </Fragment>
       ))}
-    </Flex>
+    </SimpleGrid>
   ),
+};
+
+export const States: Story = {
+  parameters: { docs: { description: { story: "Enabled and disabled." } } },
+  render: () => (
+    <VStack align="start" gap={4}>
+      <Text color="fg.muted" fontSize="sm" fontWeight="semibold">
+        Enabled
+      </Text>
+      <Item placeholder="Enabled" />
+      <Text color="fg.muted" fontSize="sm" fontWeight="semibold">
+        Disabled
+      </Text>
+      <Item disabled placeholder="Disabled" />
+    </VStack>
+  ),
+};
+
+export const Playground: Story = {
+  args: { disabled: false, size: "sm" },
+  argTypes: {
+    disabled: { control: "boolean" },
+    size: { control: "select", options: sizes },
+  },
+  parameters: { docs: { description: { story: "Try the props live." } } },
+  render: (args) => <Item placeholder="Select" {...args} />,
 };

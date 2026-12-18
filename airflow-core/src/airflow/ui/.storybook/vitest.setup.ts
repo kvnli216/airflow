@@ -18,7 +18,7 @@
  */
 import { setProjectAnnotations } from "@storybook/react-vite";
 
-import preview from "./preview";
+import { FloDecorator } from "./FloTheme";
 
-// Gives composeStories the same decorators (Chakra provider, color mode) the Storybook UI uses.
-setProjectAnnotations(preview);
+// Gives composeStories the Storybook UI's theme decorator, without the docs addon, which needs a DOM to load.
+setProjectAnnotations({ decorators: [FloDecorator] });

@@ -16,54 +16,75 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { Button, Dialog as ChakraDialog, Flex, Portal } from "@chakra-ui/react";
+import { Button, Dialog as ChakraDialog, HStack, Portal } from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-
-const meta: Meta = {
-  title: "Components/Overlay/Dialog",
-};
-
-export default meta;
-
-type Story = StoryObj;
 
 const dialogSizes = ["xl", "cover", "full"] as const;
 
-export const Dialog: Story = {
+const meta = {
+  args: { children: null },
+  component: ChakraDialog.Root,
   parameters: {
     docs: {
       description: {
-        story:
-          "Slot recipe `dialog`: default size is `xl`, the body has padding 4, the header uses `brand.muted`, the footer is separated by a top border, and the content uses `bg` (not `bg.panel`). `cover` and `full` are meant to reach the viewport edges. Use `Dialog` for modals; don't restyle slots with props, change the recipe instead.",
+        component:
+          "Chakra's Dialog, styled by Flo's `dialog` slot recipe (libs/flo/theme/recipes.ts). Not a Flo component yet: import it from `@chakra-ui/react`. The recipe makes `xl` the default size, pads the body, tints the header with `brand.muted`, separates the footer with a top border, uses `bg` instead of `bg.panel` for the content, and lays the close button out in the header. `cover` and `full` reach the viewport edges. Don't restyle slots with props; change the recipe instead.",
+      },
+    },
+  },
+  title: "Components/Overlay/Dialog",
+} satisfies Meta<typeof ChakraDialog.Root>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+const Example = ({ label, ...props }: { readonly label: string } & Partial<ChakraDialog.RootProps>) => (
+  <ChakraDialog.Root {...props}>
+    <ChakraDialog.Trigger asChild>
+      <Button variant="outline">{label}</Button>
+    </ChakraDialog.Trigger>
+    <Portal>
+      <ChakraDialog.Backdrop />
+      <ChakraDialog.Positioner>
+        <ChakraDialog.Content>
+          <ChakraDialog.Header>
+            <ChakraDialog.Title>Dialog title</ChakraDialog.Title>
+            <ChakraDialog.CloseTrigger />
+          </ChakraDialog.Header>
+          <ChakraDialog.Body>Dialog body</ChakraDialog.Body>
+          <ChakraDialog.Footer>
+            <ChakraDialog.ActionTrigger asChild>
+              <Button variant="outline">Cancel</Button>
+            </ChakraDialog.ActionTrigger>
+            <Button>Save</Button>
+          </ChakraDialog.Footer>
+        </ChakraDialog.Content>
+      </ChakraDialog.Positioner>
+    </Portal>
+  </ChakraDialog.Root>
+);
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "The sizes the recipe touches. `xl` is the default; `cover` and `full` drop the side gutter.",
       },
     },
   },
   render: () => (
-    <Flex gap={3}>
+    <HStack gap={3}>
       {dialogSizes.map((size) => (
-        <ChakraDialog.Root key={size} size={size}>
-          <ChakraDialog.Trigger asChild>
-            <Button variant="outline">{`Open ${size}`}</Button>
-          </ChakraDialog.Trigger>
-          <Portal>
-            <ChakraDialog.Backdrop />
-            <ChakraDialog.Positioner>
-              <ChakraDialog.Content>
-                <ChakraDialog.Header>
-                  <ChakraDialog.Title>{`Dialog ${size}`}</ChakraDialog.Title>
-                  <ChakraDialog.CloseTrigger />
-                </ChakraDialog.Header>
-                <ChakraDialog.Body>Body</ChakraDialog.Body>
-                <ChakraDialog.Footer>
-                  <ChakraDialog.ActionTrigger asChild>
-                    <Button variant="outline">Cancel</Button>
-                  </ChakraDialog.ActionTrigger>
-                </ChakraDialog.Footer>
-              </ChakraDialog.Content>
-            </ChakraDialog.Positioner>
-          </Portal>
-        </ChakraDialog.Root>
+        <Example key={size} label={`Open ${size}`} size={size} />
       ))}
-    </Flex>
+    </HStack>
   ),
+};
+
+export const Basic: Story = {
+  parameters: {
+    docs: { description: { story: "Header with title and close button, body, and a footer with actions." } },
+  },
+  render: () => <Example label="Open dialog" />,
 };

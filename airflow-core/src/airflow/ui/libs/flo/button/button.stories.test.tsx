@@ -22,55 +22,39 @@ import { expect, it } from "vitest";
 
 import * as stories from "./button.stories";
 
-const {
-  AllVariants,
-  Destructive,
-  Disabled,
-  Ghost,
-  Group,
-  Link,
-  Loading,
-  Primary,
-  Secondary,
-  Sizes,
-  WithIcon,
-} = composeStories(stories);
+const { Group, Playground, Sizes, States, Variants, WithIcons } = composeStories(stories);
 
-it.each([
-  ["Primary", Primary, "Button"],
-  ["Secondary", Secondary, "Button"],
-  ["Destructive", Destructive, "Delete"],
-  ["Ghost", Ghost, "Button"],
-  ["Link", Link, "Button"],
-  ["WithIcon", WithIcon, "Trigger"],
-] as const)("renders %s", async (_name, story, label) => {
-  await story.run();
-  expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
-});
-
-it("renders every variant and size", async () => {
-  await AllVariants.run();
+it("renders the five variants", async () => {
+  await Variants.run();
   expect(screen.getAllByRole("button")).toHaveLength(5);
-  document.body.innerHTML = "";
-  await Sizes.run();
-  expect(screen.getAllByRole("button")).toHaveLength(7);
 });
 
-it("disables every variant", async () => {
-  await Disabled.run();
+it("renders every variant at every size", async () => {
+  await Sizes.run();
+  expect(screen.getAllByRole("button").length).toBeGreaterThanOrEqual(5 * 3);
+});
+
+it("disables the disabled and loading rows", async () => {
+  await States.run();
   const buttons = screen.getAllByRole("button");
 
-  expect(buttons).toHaveLength(5);
+  expect(buttons).toHaveLength(15);
   buttons.forEach((button) => expect(button).toBeDisabled());
 });
 
-it("disables a loading button and shows its loading text", async () => {
-  await Loading.run();
-  expect(screen.getByRole("button", { name: /Saving/u })).toBeDisabled();
+it("renders icon buttons by label", async () => {
+  await WithIcons.run();
+  expect(screen.getByRole("button", { name: "Trigger" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
 });
 
 it("renders the group's buttons", async () => {
   await Group.run();
   expect(screen.getByRole("button", { name: "Expand" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Collapse" })).toBeInTheDocument();
+});
+
+it("renders the playground's children", async () => {
+  await Playground.run();
+  expect(screen.getByRole("button", { name: "Button" })).toBeInTheDocument();
 });

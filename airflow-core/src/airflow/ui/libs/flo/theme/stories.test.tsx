@@ -21,48 +21,38 @@ import { screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 
 import * as checkboxStories from "./checkbox.stories";
-import { colors } from "./colors";
-import * as colorStories from "./colors.stories";
 import * as dialogStories from "./dialog.stories";
 import * as selectStories from "./select.stories";
-import { semanticColors } from "./semanticColors";
 import * as switchStories from "./switch.stories";
 import * as tableStories from "./table.stories";
 
-const { Palette, SemanticTokens } = composeStories(colorStories);
-const { Checkbox } = composeStories(checkboxStories);
-const { Dialog } = composeStories(dialogStories);
-const { Select } = composeStories(selectStories);
-const { Switch } = composeStories(switchStories);
-const { Table } = composeStories(tableStories);
+const checkbox = composeStories(checkboxStories);
+const dialog = composeStories(dialogStories);
+const select = composeStories(selectStories);
+const switches = composeStories(switchStories);
+const table = composeStories(tableStories);
 
-const countShades = () =>
-  Object.values(colors).reduce((sum, scale) => sum + ("value" in scale ? 1 : Object.keys(scale).length), 0);
-
-it("renders a swatch per raw color token", async () => {
-  await Palette.run();
-  expect(screen.getAllByTestId("swatch")).toHaveLength(countShades());
+it("renders checkboxes", async () => {
+  await checkbox.Sizes.run();
+  expect(screen.getAllByRole("checkbox", { hidden: true })).toHaveLength(4);
 });
 
-it("renders a swatch per semantic token", async () => {
-  await SemanticTokens.run();
-  const total = Object.values(semanticColors).reduce((sum, tokens) => sum + Object.keys(tokens).length, 0);
+it("renders switches", async () => {
+  await switches.States.run();
+  expect(screen.getAllByRole("checkbox", { hidden: true }).length).toBeGreaterThan(0);
+});
 
-  expect(screen.getAllByTestId("swatch")).toHaveLength(total);
+it("renders selects", async () => {
+  await select.Sizes.run();
+  expect(screen.getAllByRole("combobox")).toHaveLength(4);
+});
+
+it("renders tables", async () => {
+  await table.Sizes.run();
+  expect(screen.getAllByRole("table")).toHaveLength(4);
 });
 
 it("renders the dialog triggers", async () => {
-  await Dialog.run();
+  await dialog.Sizes.run();
   expect(screen.getByRole("button", { name: "Open cover" })).toBeInTheDocument();
-});
-
-it("renders checkboxes, selects, switches and tables", async () => {
-  await Checkbox.run();
-  expect(screen.getAllByRole("checkbox", { hidden: true })).toHaveLength(4);
-  await Select.run();
-  expect(screen.getAllByRole("combobox")).toHaveLength(4);
-  await Switch.run();
-  expect(screen.getAllByRole("checkbox", { hidden: true }).length).toBeGreaterThan(0);
-  await Table.run();
-  expect(screen.getAllByRole("table")).toHaveLength(4);
 });

@@ -16,25 +16,14 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { Box, ChakraProvider } from "@chakra-ui/react";
+
 import type { Preview } from "@storybook/react-vite";
 
-import { ColorModeProvider } from "src/context/colorMode/ColorModeProvider";
-import { defaultSystem } from "src/theme";
+import { FloDecorator } from "./FloTheme";
+import { ThemedDocsContainer } from "./ThemedDocsContainer";
 
-// The app's own system, so stories draw Flo exactly as the UI does.
 const preview: Preview = {
-  decorators: [
-    (Story, { globals }) => (
-      <ChakraProvider value={defaultSystem}>
-        <ColorModeProvider forcedTheme={globals.colorMode === "dark" ? "dark" : "light"}>
-          <Box bg="bg" color="fg" p={4}>
-            <Story />
-          </Box>
-        </ColorModeProvider>
-      </ChakraProvider>
-    ),
-  ],
+  decorators: [FloDecorator],
   globalTypes: {
     colorMode: {
       description: "Color mode",
@@ -47,6 +36,8 @@ const preview: Preview = {
         ? "dark"
         : "light",
   },
+  parameters: { docs: { container: ThemedDocsContainer } },
+  tags: ["autodocs"],
 };
 
 export default preview;

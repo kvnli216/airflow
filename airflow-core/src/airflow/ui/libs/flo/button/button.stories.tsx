@@ -16,21 +16,26 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { defaultConfig, HStack } from "@chakra-ui/react";
+import { Fragment } from "react";
+
+import { Box, defaultConfig, HStack, SimpleGrid, Text, VStack } from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { LuPlay } from "react-icons/lu";
+import { LuArrowRight, LuDownload, LuPlay, LuTrash2 } from "react-icons/lu";
 
 import { Button, ButtonGroup, type ButtonProps, type ButtonVariant } from "./index";
 
-const variants: Array<ButtonVariant> = ["primary", "secondary", "destructive", "ghost", "link"];
+const variants: Array<ButtonVariant> = ["primary", "secondary", "ghost", "destructive", "link"];
 // Read from Chakra's recipe, which Flo's button recipe keeps, so a size added upstream shows up here.
 const sizes = Object.keys(defaultConfig.theme?.recipes?.button?.variants?.size ?? {}) as Array<
   Extract<ButtonProps["size"], string>
 >;
 
 const meta: Meta<typeof Button> = {
-  args: { children: "Button", size: "sm", variant: "primary" },
+  args: { children: "Button", disabled: false, loading: false, size: "sm", variant: "primary" },
   argTypes: {
+    children: { control: "text" },
+    disabled: { control: "boolean" },
+    loading: { control: "boolean" },
     size: { control: "select", options: sizes },
     variant: { control: "select", options: variants },
   },
@@ -52,99 +57,131 @@ type Story = StoryObj<typeof Button>;
 
 const note = (text: string) => ({ docs: { description: { story: text } } });
 
-export const Primary: Story = {
-  args: { variant: "primary" },
-  parameters: note(
-    "The main action of a view, and the default. Use one per view. Don't use it for a delete confirm (destructive) or for a second action beside it (secondary).",
-  ),
-};
+const Label = ({ children }: { readonly children: string }) => (
+  <Text color="fg.muted" fontFamily="mono" fontSize="sm">
+    {children}
+  </Text>
+);
 
-export const Secondary: Story = {
-  args: { variant: "secondary" },
-  parameters: note(
-    "Any other action: filters, clearing, choosing between options in a modal. Don't use it when the action is the main one in the view.",
-  ),
-};
+const Heading = ({ children }: { readonly children: string }) => (
+  <Text color="fg.muted" fontSize="sm" fontWeight="semibold">
+    {children}
+  </Text>
+);
 
-export const Destructive: Story = {
-  args: { children: "Delete", variant: "destructive" },
+export const Variants: Story = {
   parameters: note(
-    "The confirm of a delete, such as the button in a delete dialog. Don't use it for the button that opens the dialog, or for actions that can be undone.",
+    [
+      "One button per variant. When to use each:",
+      "",
+      "- **primary**: the main action of a view, and the default. Use one per view. Not for a delete confirm (destructive) or a second action beside it (secondary).",
+      "- **secondary**: any other action: filters, clearing, choosing between options in a modal. Not when the action is the main one in the view.",
+      "- **ghost**: a quiet action in dense content: a row, card, list or popover. Not for the main action of a view, where it is easy to miss.",
+      "- **destructive**: the confirm of a delete, such as the button in a delete dialog. Not for the button that opens the dialog, or for actions that can be undone.",
+      "- **link**: an action that reads as text, such as a count or label inside a sentence or cell that opens something. Not for buttons that stand alone as actions.",
+    ].join("\n"),
   ),
-};
-
-export const Ghost: Story = {
-  args: { variant: "ghost" },
-  parameters: note(
-    "A quiet action in dense content: a row, card, list or popover. Don't use it for the main action of a view, where it is easy to miss.",
-  ),
-};
-
-export const Link: Story = {
-  args: { variant: "link" },
-  parameters: note(
-    "An action that reads as text, such as a count or label inside a sentence or cell that opens something. Don't use it for buttons that stand alone as actions.",
-  ),
-};
-
-export const AllVariants: Story = {
-  parameters: note("The five variants at the default size, side by side."),
   render: (args) => (
-    <HStack gap={3} wrap="wrap">
+    <VStack align="start" gap={6}>
       {variants.map((variant) => (
-        <Button key={variant} {...args} variant={variant}>
-          {variant}
-        </Button>
+        <HStack align="center" gap={4} key={variant}>
+          <Box w="96px">
+            <Label>{variant}</Label>
+          </Box>
+          <Button {...args} variant={variant} />
+        </HStack>
       ))}
-    </HStack>
+    </VStack>
   ),
 };
 
 export const Sizes: Story = {
-  parameters: note("Every size in Chakra's button recipe. Flo's default is `sm`."),
+  parameters: note("Every size in Chakra's button recipe, for each variant. Flo's default is `sm`."),
   render: (args) => (
-    <HStack gap={3} wrap="wrap">
+    <SimpleGrid alignItems="center" columns={sizes.length + 1} gap={4}>
+      <Box />
       {sizes.map((size) => (
-        <Button key={size} {...args} size={size}>
-          {size}
-        </Button>
+        <Label key={size}>{size}</Label>
       ))}
-    </HStack>
-  ),
-};
-
-export const Disabled: Story = {
-  args: { disabled: true },
-  parameters: note(
-    "Disabled drops the click and dims the button, in every variant. Say why in nearby text or a tooltip when it isn't obvious.",
-  ),
-  render: (args) => (
-    <HStack gap={3} wrap="wrap">
       {variants.map((variant) => (
-        <Button key={variant} {...args} variant={variant}>
-          {variant}
-        </Button>
+        <Fragment key={variant}>
+          <Label>{variant}</Label>
+          {sizes.map((size) => (
+            <Box key={size}>
+              <Button {...args} size={size} variant={variant} />
+            </Box>
+          ))}
+        </Fragment>
       ))}
-    </HStack>
+    </SimpleGrid>
   ),
 };
 
-export const Loading: Story = {
-  args: { children: "Save", loading: true, loadingText: "Saving" },
+export const States: Story = {
   parameters: note(
-    "Use while the action the button started is still running. Chakra disables the button and shows the spinner with the loading text.",
-  ),
-};
-
-export const WithIcon: Story = {
-  args: { children: "Trigger" },
-  parameters: note(
-    "Put a leading icon before the label for actions an icon makes quicker to find. Icons come from react-icons.",
+    "Disabled drops the click and dims the button. Loading disables it and shows a spinner, with the loading text when there is one. Say why a button is disabled in nearby text or a tooltip when it isn't obvious.",
   ),
   render: (args) => (
-    <Button {...args}>
-      <LuPlay /> {args.children}
-    </Button>
+    <VStack align="start" gap={6}>
+      <Heading>Disabled</Heading>
+      <HStack gap={4}>
+        {variants.map((variant) => (
+          <Button {...args} disabled key={variant} variant={variant}>
+            {variant}
+          </Button>
+        ))}
+      </HStack>
+      <Heading>Loading</Heading>
+      <HStack gap={4}>
+        {variants.map((variant) => (
+          <Button {...args} key={variant} loading variant={variant}>
+            {variant}
+          </Button>
+        ))}
+      </HStack>
+      <Heading>Loading with text</Heading>
+      <HStack gap={4}>
+        {variants.map((variant) => (
+          <Button {...args} key={variant} loading loadingText="Saving…" variant={variant}>
+            {variant}
+          </Button>
+        ))}
+      </HStack>
+    </VStack>
+  ),
+};
+
+export const WithIcons: Story = {
+  parameters: note(
+    "Flo's Button has no `leftIcon` or `rightIcon`: put the icon in the children, before or after the label. Icons come from react-icons.",
+  ),
+  render: (args) => (
+    <VStack align="start" gap={6}>
+      <Heading>Leading icon</Heading>
+      <HStack gap={4}>
+        <Button {...args}>
+          <LuPlay /> Trigger
+        </Button>
+        <Button {...args} variant="secondary">
+          <LuDownload /> Download
+        </Button>
+      </HStack>
+      <Heading>Trailing icon</Heading>
+      <HStack gap={4}>
+        <Button {...args}>
+          Continue <LuArrowRight />
+        </Button>
+        <Button {...args} variant="ghost">
+          Next <LuArrowRight />
+        </Button>
+      </HStack>
+      <Heading>Destructive</Heading>
+      <HStack gap={4}>
+        <Button {...args} variant="destructive">
+          <LuTrash2 /> Delete
+        </Button>
+      </HStack>
+    </VStack>
   ),
 };
 
@@ -160,4 +197,8 @@ export const Group: Story = {
       ))}
     </ButtonGroup>
   ),
+};
+
+export const Playground: Story = {
+  parameters: note("Change the variant, size and state from the controls."),
 };
