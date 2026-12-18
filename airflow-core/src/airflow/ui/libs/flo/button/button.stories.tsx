@@ -43,7 +43,7 @@ const meta: Meta<typeof Button> = {
       },
     },
   },
-  title: "Flo/Button",
+  title: "Components/Actions/Button",
 };
 
 export default meta;

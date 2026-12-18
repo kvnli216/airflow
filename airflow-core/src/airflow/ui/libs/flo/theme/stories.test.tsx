@@ -20,40 +20,49 @@ import { composeStories } from "@storybook/react-vite";
 import { screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 
+import * as checkboxStories from "./checkbox.stories";
 import { colors } from "./colors";
+import * as colorStories from "./colors.stories";
+import * as dialogStories from "./dialog.stories";
+import * as selectStories from "./select.stories";
 import { semanticColors } from "./semanticColors";
-import * as stories from "./theme.stories";
+import * as switchStories from "./switch.stories";
+import * as tableStories from "./table.stories";
 
-const { CheckboxRecipe, Colors, DialogRecipe, SelectRecipe, SemanticColors, SwitchRecipe, TableRecipe } =
-  composeStories(stories);
+const { Palette, SemanticTokens } = composeStories(colorStories);
+const { Checkbox } = composeStories(checkboxStories);
+const { Dialog } = composeStories(dialogStories);
+const { Select } = composeStories(selectStories);
+const { Switch } = composeStories(switchStories);
+const { Table } = composeStories(tableStories);
 
 const countShades = () =>
   Object.values(colors).reduce((sum, scale) => sum + ("value" in scale ? 1 : Object.keys(scale).length), 0);
 
 it("renders a swatch per raw color token", async () => {
-  await Colors.run();
+  await Palette.run();
   expect(screen.getAllByTestId("swatch")).toHaveLength(countShades());
 });
 
 it("renders a swatch per semantic token", async () => {
-  await SemanticColors.run();
+  await SemanticTokens.run();
   const total = Object.values(semanticColors).reduce((sum, tokens) => sum + Object.keys(tokens).length, 0);
 
   expect(screen.getAllByTestId("swatch")).toHaveLength(total);
 });
 
 it("renders the dialog triggers", async () => {
-  await DialogRecipe.run();
+  await Dialog.run();
   expect(screen.getByRole("button", { name: "Open cover" })).toBeInTheDocument();
 });
 
 it("renders checkboxes, selects, switches and tables", async () => {
-  await CheckboxRecipe.run();
+  await Checkbox.run();
   expect(screen.getAllByRole("checkbox", { hidden: true })).toHaveLength(4);
-  await SelectRecipe.run();
+  await Select.run();
   expect(screen.getAllByRole("combobox")).toHaveLength(4);
-  await SwitchRecipe.run();
+  await Switch.run();
   expect(screen.getAllByRole("checkbox", { hidden: true }).length).toBeGreaterThan(0);
-  await TableRecipe.run();
+  await Table.run();
   expect(screen.getAllByRole("table")).toHaveLength(4);
 });

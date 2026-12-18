@@ -24,7 +24,7 @@ For e2e tests (Playwright), see [`tests/e2e/README.md`](tests/e2e/README.md).
 
 ## Storybook
 
-Storybook covers Flo only. Before you use or change a Flo component or theme token, read its stories file: `libs/flo/<component>/<component>.stories.tsx` or `libs/flo/theme/theme.stories.tsx`. The usage notes in each story's `parameters.docs.description` say when to use each variant or token, and when not to.
+Storybook covers Flo only. Before you use or change a Flo component or theme token, read its stories file: `libs/flo/<component>/<component>.stories.tsx` for a Flo component, `libs/flo/theme/colors.stories.tsx` for color tokens, or `libs/flo/theme/<component>.stories.tsx` for a Chakra component Flo restyles through a recipe. The usage notes in each story's `parameters.docs.description` say when to use each variant or token, and when not to.
 
 A new Flo component ships a stories file and a `composeStories` test beside it. Run Storybook with `pnpm storybook` (port 6006), or build it with `pnpm build-storybook`.
 

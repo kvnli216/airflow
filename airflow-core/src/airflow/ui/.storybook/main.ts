@@ -20,9 +20,13 @@ import type { StorybookConfig } from "@storybook/react-vite";
 
 // Flo only. Vite's own config (aliases, React compiler) is picked up from vite.config.ts.
 const config: StorybookConfig = {
-  core: { disableTelemetry: true },
+  core: { disableTelemetry: true, disableWhatsNewNotifications: true },
+  features: { menuOnboardingChecklist: false, sidebarOnboardingChecklist: false },
   framework: "@storybook/react-vite",
+  // Chakra's package.json points at its hosted Storybook, which Storybook would otherwise add to the sidebar.
+  refs: { "@chakra-ui/react": { disable: true } },
   stories: ["../libs/flo/**/*.stories.tsx"],
+  storySorts: [{ order: ["Foundations", "Components", ["Actions", "Forms", "Data", "Overlay"]] }],
 };
 
 export default config;

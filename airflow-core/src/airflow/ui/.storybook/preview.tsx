@@ -41,7 +41,12 @@ const preview: Preview = {
       toolbar: { dynamicTitle: true, icon: "mirror", items: ["light", "dark"] },
     },
   },
-  initialGlobals: { colorMode: "light" },
+  initialGlobals: {
+    colorMode:
+      "matchMedia" in globalThis && globalThis.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light",
+  },
 };
 
 export default preview;

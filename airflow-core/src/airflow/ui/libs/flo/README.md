@@ -148,9 +148,10 @@ Storybook shows the theme tokens and each Flo component with the app's real Chak
 
 Adding stories:
 
-- Put the file beside the component, as `<component>/<component>.stories.tsx`, with a title under `Flo/`.
+- Put the file beside the component, as `<component>/<component>.stories.tsx`. A Chakra component Flo only restyles through a recipe gets its file in `theme/`, beside `recipes.ts`.
+- Title it `Foundations/<Name>` for tokens, `Components/<Category>/<Name>` for components, with the categories `Actions`, `Forms`, `Data` and `Overlay`.
 - Give the component and each story a usage note in `parameters.docs.description`: when to use it, and when not to.
-- Add a `composeStories` test beside the file, as `<component>.stories.test.tsx`. `pnpm test` runs it.
+- Add a `composeStories` test beside the file, as `<component>.stories.test.tsx`; the stories in `theme/` share `theme/stories.test.tsx`. `pnpm test` runs it.
 - Import only from inside `libs/flo` and from `@chakra-ui/react`, like the rest of Flo.
 
 ## Review checklist
